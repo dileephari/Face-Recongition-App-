@@ -1,0 +1,12 @@
+<h2>All Videos</h2>
+<ul>
+  {% for video in videos %}
+    <li>
+      <a href="{% url 'video_detail' video.id %}">
+        {{ video.title }} - {{ video.description }}
+      </a>
+    </li>
+  {% empty %}
+    <li>No videos available.</li>
+  {% endfor %}
+</ul>

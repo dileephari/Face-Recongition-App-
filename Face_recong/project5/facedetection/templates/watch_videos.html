@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Face Authentication{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #f4f7f8;
+        font-family: Arial, sans-serif;
+    }
+    .auth-container {
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        width: 400px;
+        margin: 40px auto;
+        text-align: center;
+    }
+    h2 {
+        color: #007bff;
+        margin-bottom: 20px;
+    }
+    video, canvas {
+        border: 2px solid #007bff;
+        border-radius: 8px;
+    }
+    .btn-primary {
+        margin-top: 15px;
+        background-color: #007bff;
+        border: none;
+        padding: 10px 20px;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+    .error {
+        color: red;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+</style>
+
+<div class="auth-container">
+    <h2>Face Authentication</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <video id="video" width="320" height="240" autoplay></video>
+    <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+
+    <form id="faceForm" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="face_image" id="faceInput" hidden>
+        <button type="button" class="btn-primary" onclick="captureFace()">Capture & Continue</button>
+    </form>
+</div>
+
+<script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const faceInput = document.getElementById("faceInput");
+
+    // Open webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { video.srcObject = stream; })
+        .catch(err => { console.error("Camera error: " + err); });
+
+    function captureFace() {
+        const context = canvas.getContext("2d");
+        context.drawImage(video, 0, 0, 320, 240);
+        canvas.toBlob(blob => {
+            const file = new File([blob], "face.png", { type: "image/png" });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            faceInput.files = dataTransfer.files;
+            document.getElementById("faceForm").submit();
+        });
+    }
+</script>
+{% endblock %}

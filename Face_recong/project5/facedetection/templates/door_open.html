@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Door Access{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h2>Face Authentication</h2>
+
+    <video id="video" width="320" height="240" autoplay></video>
+    <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+
+    <form id="faceForm" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="face_image" id="faceInput" hidden>
+        <button type="button" class="btn-primary" onclick="captureFace()">Capture & Authenticate</button>
+    </form>
+
+    {% if status %}
+        <p class="status {% if 'Open' in status %}success{% else %}error{% endif %}">
+            {{ status }}
+        </p>
+    {% endif %}
+</div>
+
+<script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const faceInput = document.getElementById("faceInput");
+
+    // Open webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { video.srcObject = stream; })
+        .catch(err => { console.error("Camera error: " + err); });
+
+    function captureFace() {
+        const context = canvas.getContext("2d");
+        context.drawImage(video, 0, 0, 320, 240);
+        canvas.toBlob(blob => {
+            const file = new File([blob], "face.png", { type: "image/png" });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            faceInput.files = dataTransfer.files;
+            document.getElementById("faceForm").submit();
+        });
+    }
+</script>
+{% endblock %}

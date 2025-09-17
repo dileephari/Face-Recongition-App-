@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mask Detection Result</title>
+</head>
+<body>
+    <h2>
+        {% if no_mask %}
+            ❌ Mask ഇല്ല → Beep sound പ്ലേ ചെയ്തു
+        {% else %}
+            ✅ Mask OK
+        {% endif %}
+    </h2>
+    <a href="{% url 'home' %}"><button>Back to Home</button></a>
+</body>
+</html>

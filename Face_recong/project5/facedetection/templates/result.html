@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Result - Face Recognition</title>
+  <style>
+    body { font-family: system-ui; background:#0f172a; color:#e2e8f0; padding:40px; }
+    .card { max-width:780px; margin:0 auto; background:#111827; padding:24px; border-radius:14px; }
+    img { max-width:100%; border-radius:12px; margin:10px 0 16px; }
+    .pill { display:inline-block; padding:6px 10px; background:#1f2937; border-radius:999px; margin-right:8px; }
+    a { color:#93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Analysis Result</h2>
+    {% if file_url %}
+      <img src="{{ file_url }}" alt="Uploaded Image">
+    {% endif %}
+    <p><span class="pill">Person: <b>{{ person }}</b></span>
+       <span class="pill">Emotion: <b>{{ emotion }}</b></span></p>
+    <p><a href="{% url 'analyze' %}">Analyze another image</a> • <a href="{% url 'home' %}">Back to Home</a></p>
+  </div>
+</body>
+</html>

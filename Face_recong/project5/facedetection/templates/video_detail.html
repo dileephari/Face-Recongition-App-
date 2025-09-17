@@ -1,0 +1,14 @@
+<h2>{{ video.title }}</h2>
+<p>{{ video.description }}</p>
+
+{% if video.video %}
+ <video width="640" height="360" controls>
+    <source src="{{ video.video.url }}" type="video/mp4">
+    Your browser does not support the video tag.
+</video>
+
+{% else %}
+    <p><strong>No video file available.</strong></p>
+{% endif %}
+
+<a href="{% url 'video_list' %}">Back to Videos</a>

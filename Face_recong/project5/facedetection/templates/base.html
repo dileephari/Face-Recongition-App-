@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Face Recognition AI{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root {
+            --primary: #0066cc;
+            --primary-dark: #004999;
+            --bg-gradient-start: #74ebd5;
+            --bg-gradient-end: #ACB6E5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #333;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* LEFT NAV */
+        .left-nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .left-nav a {
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 18px;
+        }
+        .left-nav a:hover { text-decoration: underline; }
+
+        /* RIGHT NAV */
+        .right-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .right-nav .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .right-nav nav a {
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            margin-left: 10px;
+        }
+        .right-nav nav a:hover { text-decoration: underline; }
+
+        /* User avatar */
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #0066cc; /* blue circle */
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            line-height: 1;
+            margin-left: 10px;
+        }
+
+        .container {
+            flex: 1 1 auto;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            
+        }
+
+        h1 { font-size: 32px; margin-top: 0; }
+        p { font-size: 16px; line-height: 1.5; }
+
+        a.button, button {
+            display: inline-block;
+            padding: 12px 25px;
+            margin: 10px 5px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        a.button:hover, button:hover { background: var(--primary-dark); }
+
+        footer {
+            text-align: center;
+            font-size: 14px;
+            padding: 14px 0;
+            color: #444;
+            margin-top: 30px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px){
+            header {
+                flex-direction: column;
+                gap: 8px;
+                align-items: flex-start;
+            }
+            .right-nav {
+                flex-direction: column;
+                gap: 6px;
+            }
+            .left-nav { gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="left-nav">
+            <a href="{% url 'home' %}">Home</a>
+            <!-- If not logged in → Go to Login -->
+            <a href="{% if user.is_authenticated %}{% url 'analyze_face' %}{% else %}{% url 'login' %}{% endif %}">
+                Your Face Analysis
+            </a>
+            <a href="{% if user.is_authenticated %}{% url 'watch_videos' %}{% else %}{% url 'login' %}{% endif %}">
+                Watch class
+            </a>
+            <a href="{% if user.is_authenticated %}{% url 'door_open' %}{% else %}{% url 'login' %}{% endif %}">Door Open</a>
+            <a href="{% if user.is_authenticated %}{% url 'mask_page' %}{% else %}{% url 'login' %}{% endif %}">Check Mask</a>
+        </div>
+
+        <div class="right-nav">
+            <div class="logo">Face Recognition</div>
+            <nav>
+                {% if user.is_authenticated %}
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <!-- Avatar Circle -->
+                    <div class="user-avatar">{{ user.username|first|upper }}</div>
+                    <!-- Welcome Text -->
+                    <span style="color:white; font-weight:bold;">Hi, {{ user.username }}!</span>
+                    <!-- Logout Link -->
+                    <a href="{% url 'logout' %}" style="color:white; text-decoration:underline;">Logout</a>
+                </div>
+                {% else %}
+                    <a href="{% url 'register' %}">Sign Up</a>
+                    <a href="{% url 'login' %}">Login</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        {% block content %}
+        <h1>Welcome to Face Recognition AI</h1>
+        <p>Use the navigation above to explore your face analysis and other AI-powered features.</p>
+        {% endblock %}
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        &copy; {{ now.year }} Face Recognition AI — All rights reserved
+    </footer>
+</body>
+</html>
